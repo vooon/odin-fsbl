@@ -136,6 +136,9 @@ CPPFLAGS += \
 	-Wmissing-include-dirs -Werror
 
 TF_CFLAGS += -ggdb3 -gdwarf-2
+# The loader is freestanding and has no stack protector support code; a
+# toolchain that enables the protector by default would break the link.
+TF_CFLAGS += -fno-stack-protector
 ASFLAGS += -g -Wa,--gdwarf-2
 
 # Include the CPU specific operations makefile
