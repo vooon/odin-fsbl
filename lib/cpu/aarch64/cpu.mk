@@ -19,6 +19,12 @@ TF_LDFLAGS += \
 	--gc-sections \
 	${TF_LDFLAGS_aarch64}
 
+# binutils 2.39 and later warn about a load segment that is writable and
+# executable, which this loader's single-segment layout always is.
+ifeq ($(shell $(LD) --help 2>/dev/null | grep -q -- --no-warn-rwx-segments && echo y),y)
+TF_LDFLAGS += --no-warn-rwx-segments
+endif
+
 CPU_INCLUDES :=
 
 CPU_SOURCES := \
