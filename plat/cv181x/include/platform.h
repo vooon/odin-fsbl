@@ -61,6 +61,7 @@ void apply_chip_conf(const struct chip_conf chip_conf[], uint32_t size, enum CHI
 		     enum CHIP_CONF_CMD scan_end);
 
 void reset_c906l(uintptr_t reset_address);
+void park_c906l(uintptr_t reset_address);
 
 void set_pinmux(int io_type);
 

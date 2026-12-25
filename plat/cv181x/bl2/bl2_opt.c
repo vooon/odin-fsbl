@@ -201,6 +201,7 @@ int load_blcp_2nd(int retry)
 
 	if (!fip_param2.blcp_2nd_runaddr) {
 		NOTICE("No C906L image.\n");
+		park_c906l(CVIMMAP_FREERTOS_ADDR);
 		return 0;
 	}
 

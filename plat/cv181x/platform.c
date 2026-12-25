@@ -92,6 +92,21 @@ void reset_c906l(uintptr_t reset_address)
 	mmio_setbits_32(0x3003024, 1 << 6);
 }
 
+/*
+ * Set where the small core starts and leave it in reset. For a boot
+ * binary without a small-core image: the next stage loads the image and
+ * only has to release the reset, which it can do without access to the
+ * register block that holds the start address.
+ */
+void park_c906l(uintptr_t reset_address)
+{
+	mmio_clrbits_32(0x3003024, 1 << 6);
+
+	mmio_setbits_32(SEC_SYS_BASE + 0x04, 1 << 13);
+	mmio_write_32(SEC_SYS_BASE + 0x20, reset_address);
+	mmio_write_32(SEC_SYS_BASE + 0x24, reset_address >> 32);
+}
+
 void setup_dl_flag(void)
 {
 	uint32_t v = p_rom_api_get_boot_src();
