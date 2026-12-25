@@ -93,7 +93,8 @@ void reset_c906l(uintptr_t reset_address)
 }
 
 /*
- * Set where the small core starts and leave it in reset. For a boot
+ * Set where the small core starts, clear the mailbox message slots and
+ * leave the core in reset. For a boot
  * binary without a small-core image: the next stage loads the image and
  * only has to release the reset, which it can do without access to the
  * register block that holds the start address.
@@ -101,6 +102,15 @@ void reset_c906l(uintptr_t reset_address)
 void park_c906l(uintptr_t reset_address)
 {
 	mmio_clrbits_32(0x3003024, 1 << 6);
+
+	/*
+	 * The mailbox message slots hold anything after a power-on. With an
+	 * image in the boot binary the configuration for the firmware is
+	 * written there; without one, leave them empty, so that a firmware
+	 * started later does not take what it finds for a configuration.
+	 */
+	for (uint32_t i = 0; i < 0x40; i += 4)
+		mmio_write_32(MAILBOX_FIELD + i, 0);
 
 	mmio_setbits_32(SEC_SYS_BASE + 0x04, 1 << 13);
 	mmio_write_32(SEC_SYS_BASE + 0x20, reset_address);
